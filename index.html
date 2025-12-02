@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EECP Adaptive Cryptographic Profile</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #0f172a, #1d4ed8, #22c55e);
+    --card-bg: #0b1220;
+    --accent: #22c55e;
+    --accent-soft: rgba(34, 197, 94, 0.2);
+    --accent-strong: #38bdf8;
+    --text-main: #e5e7eb;
+    --text-muted: #9ca3af;
+    --danger: #f97373;
+    --warning: #fbbf24;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    background-size: 200% 200%;
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem;
+    animation: bgShift 15s ease-in-out infinite;
+  }
+
+  @keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .app-shell {
+    max-width: 1100px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: radial-gradient(circle at top left, #111827, #020617);
+    border-radius: 18px;
+    padding: 1.5rem 1.75rem;
+    box-shadow:
+      0 18px 50px rgba(15, 23, 42, 0.9),
+      0 0 0 1px rgba(148, 163, 184, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), transparent 60%);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .card-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  h1 span.logo-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: radial-gradient(circle, #22c55e, #16a34a);
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  form label.section-title {
+    display: block;
+    margin-top: 1.25rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+  }
+
+  select {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.92);
+    color: var(--text-main);
+    outline: none;
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.6);
+    background: rgba(15, 23, 42, 0.99);
+  }
+
+  fieldset {
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 14px;
+    padding: 0.75rem 0.9rem 0.65rem;
+    margin: 0.75rem 0 0;
+    background: rgba(15, 23, 42, 0.92);
+  }
+
+  legend {
+    padding: 0 0.35rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+  }
+
+  .pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    font-size: 0.78rem;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.1s;
+  }
+
+  .pill:hover {
+    border-color: var(--accent-strong);
+    transform: translateY(-1px);
+  }
+
+  .pill input {
+    accent-color: var(--accent);
+  }
+
+  button {
+    margin-top: 1rem;
+    padding: 0.55rem 1.3rem;
+    border-radius: 999px;
+    border: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: linear-gradient(120deg, #22c55e, #22c55e, #38bdf8);
+    color: #020617;
+    box-shadow:
+      0 10px 25px rgba(22, 163, 74, 0.5),
+      0 0 20px rgba(59, 130, 246, 0.5);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  button:hover {
+    transform: translateY(-1px) scale(1.02);
+    filter: brightness(1.05);
+  }
+
+  button:active {
+    transform: translateY(0) scale(0.99);
+    box-shadow:
+      0 5px 15px rgba(22, 163, 74, 0.4),
+      0 0 12px rgba(59, 130, 246, 0.5);
+  }
+
+  button span.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #16a34a;
+  }
+
+  .badge-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.9);
+    color: var(--text-muted);
+  }
+
+  .badge.accent {
+    border-color: rgba(34, 197, 94, 0.7);
+    color: #bbf7d0;
+    background: rgba(22, 163, 74, 0.14);
+  }
+
+  /* Output side */
+  #output {
+    display: none;
+  }
+
+  .profile-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.1rem;
+  }
+
+  .profile-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .profile-chip {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.7);
+    color: #bbf7d0;
+  }
+
+  .threat-index {
+    margin-top: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .threat-meter {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(51, 65, 85, 0.6);
+  }
+
+  .threat-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e, #fbbf24, #f97373);
+    transition: width 0.4s ease-out;
+  }
+
+  .threat-value {
+    font-size: 0.85rem;
+    min-width: 46px;
+    text-align: right;
+  }
+
+  .algo-grid {
+    margin-top: 1.1rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .algo-item {
+    padding: 0.55rem 0.6rem;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(51, 65, 85, 0.9);
+    font-size: 0.8rem;
+  }
+
+  .algo-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .algo-value {
+    font-size: 0.9rem;
+    margin-top: 0.15rem;
+  }
+
+  .algo-value.accent {
+    color: #7dd3fc;
+  }
+
+  .energy-section {
+    margin-top: 1.1rem;
+    padding-top: 0.7rem;
+    border-top: 1px dashed rgba(51, 65, 85, 0.9);
+  }
+
+  .energy-title {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.3rem;
+  }
+
+  .energy-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .energy-pill {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(55, 65, 81, 0.9);
+  }
+
+  .energy-pill.good {
+    border-color: rgba(34, 197, 94, 0.8);
+    color: #bbf7d0;
+  }
+
+  .energy-pill.medium {
+    border-color: rgba(251, 191, 36, 0.8);
+    color: #fef3c7;
+  }
+
+  .energy-pill.bad {
+    border-color: rgba(248, 113, 113, 0.9);
+    color: #fee2e2;
+  }
+
+  .note {
+    margin-top: 0.65rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Left: Input card -->
+  <div class="card">
+    <div class="card-inner">
+      <h1><span class="logo-dot"></span>Energy-Efficient Cryptographic Protocols</h1>
+      <p class="subtitle">Adaptive cryptographic profiles for energy-efficient cloud and remote work security. [attached_file:1]</p>
+
+      <form id="profileForm">
+        <label for="dataCategory" class="section-title">Data Sensitivity</label>
+        <select id="dataCategory" required>
+          <option value="">Select classification…</option>
+          <option value="critical">Critical (0.8–1.0)</option>
+          <option value="sensitive">Sensitive (0.4–0.7)</option>
+          <option value="standard">Standard (0.0–0.3)</option>
+        </select>
+
+        <fieldset>
+          <legend>Network Source</legend>
+          <div class="radio-group">
+            <label class="pill">
+              <input type="radio" name="networkSource" value="internal" required />
+              Internal
+            </label>
+            <label class="pill">
+              <input type="radio" name="networkSource" value="vpn" />
+              VPN
+            </label>
+            <label class="pill">
+              <input type="radio" name="networkSource" value="public" />
+              Public
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>User Authentication</legend>
+          <div class="radio-group">
+            <label class="pill">
+              <input type="radio" name="authStatus" value="authenticated" required />
+              Authenticated
+            </label>
+            <label class="pill">
+              <input type="radio" name="authStatus" value="unauthenticated" />
+              Unauthenticated
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>User Reputation</legend>
+          <div class="radio-group">
+            <label class="pill">
+              <input type="radio" name="userReputation" value="trusted" required />
+              Trusted
+            </label>
+            <label class="pill">
+              <input type="radio" name="userReputation" value="unknown" />
+              Unknown
+            </label>
+            <label class="pill">
+              <input type="radio" name="userReputation" value="suspicious" />
+              Suspicious
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Security Alerts</legend>
+          <div class="radio-group">
+            <label class="pill">
+              <input type="radio" name="alertStatus" value="none" required />
+              No recent alerts
+            </label>
+            <label class="pill">
+              <input type="radio" name="alertStatus" value="alert" />
+              Active / recent alerts
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="badge-row">
+          <div class="badge accent">Context-aware Threat Index [attached_file:1]</div>
+          <div class="badge">Profiles: High / Balanced / Efficiency [attached_file:1]</div>
+        </div>
+
+        <button type="submit">
+          <span class="dot"></span>
+          Compute Threat Index & Profile
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right: Output card -->
+  <div class="card">
+    <div class="card-inner" id="output">
+      <div class="profile-label">Selected Security Profile</div>
+      <div class="profile-name">
+        <span id="profileName">—</span>
+        <span class="profile-chip" id="profileChip">Awaiting input</span>
+      </div>
+
+      <div class="threat-index">
+        <div class="threat-meter">
+          <div class="threat-fill" id="threatFill"></div>
+        </div>
+        <div class="threat-value"><span id="threatIndex">0</span> / 100</div>
+      </div>
+
+      <div class="algo-grid">
+        <div class="algo-item">
+          <div class="algo-label">Asymmetric Algorithm</div>
+          <div class="algo-value accent" id="asymAlgo">—</div>
+        </div>
+        <div class="algo-item">
+          <div class="algo-label">Symmetric Algorithm</div>
+          <div class="algo-value" id="symAlgo">—</div>
+        </div>
+        <div class="algo-item">
+          <div class="algo-label">Key Exchange</div>
+          <div class="algo-value" id="keyExchange">—</div>
+        </div>
+        <div class="algo-item">
+          <div class="algo-label">Hash Function</div>
+          <div class="algo-value" id="hashFunc">—</div>
+        </div>
+        <div class="algo-item">
+          <div class="algo-label">Session Duration</div>
+          <div class="algo-value" id="sessionDuration">—</div>
+        </div>
+        <div class="algo-item">
+          <div class="algo-label">Minimum Security Baseline</div>
+          <div class="algo-value">≥ AES-128, ECC-256, SHA-256 [attached_file:1]</div>
+        </div>
+      </div>
+
+      <div class="energy-section">
+        <div class="energy-title">Energy & Latency Insights [attached_file:1]</div>
+        <div class="energy-pill-row" id="energyPills">
+          <!-- Filled dynamically -->
+        </div>
+        <div class="note">
+          EECP demonstrated up to ~41.7% lower energy use and ~30–32% lower latency than a traditional RSA‑2048 + AES‑256 baseline by combining ECC, hardware acceleration, and adaptive profiles. [attached_file:1]
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function calculateThreatIndex(network, auth, reputation, alert) {
+    let score = 0;
+    // Network Source
+    switch (network) {
+      case "internal": score += 10; break;
+      case "vpn": score += 40; break;
+      case "public": score += 70; break;
+    }
+    // Authentication Status
+    score += (auth === "authenticated" ? 10 : 50);
+    // User Reputation
+    switch (reputation) {
+      case "trusted": score += 10; break;
+      case "unknown": score += 30; break;
+      case "suspicious": score += 60; break;
+    }
+    // Alerts
+    score += (alert === "alert" ? 40 : 0);
+    return Math.min(score, 100);
+  }
+
+  function setEnergyPills(profileName) {
+    const container = document.getElementById("energyPills");
+    container.innerHTML = "";
+
+    let items = [];
+    if (profileName === "High Security Profile") {
+      items = [
+        { text: "Energy reduction vs baseline: ≈ 30–35%", type: "medium" },
+        { text: "Strongest crypto: ECC‑384 / RSA‑3072, AES‑256‑GCM", type: "good" },
+        { text: "Short sessions (≈ 15 min)", type: "medium" }
+      ];
+    } else if (profileName === "Balanced Profile") {
+      items = [
+        { text: "Energy reduction vs baseline: ≈ 35–40%", type: "good" },
+        { text: "ECC‑256 / RSA‑2048, AES‑256‑GCM", type: "good" },
+        { text: "Medium session length (≈ 60 min)", type: "medium" }
+      ];
+    } else if (profileName === "Efficiency Profile") {
+      items = [
+        { text: "Maximum energy savings; part of overall ≈ 41.7% gain", type: "good" },
+        { text: "ECC‑256, AES‑128‑GCM for lower overhead", type: "good" },
+        { text: "Long sessions (≈ 240 min)", type: "medium" }
+      ];
+    } else {
+      items = [{ text: "Run a simulation to view energy insights.", type: "medium" }];
+    }
+
+    items.forEach(item => {
+      const pill = document.createElement("div");
+      pill.className = "energy-pill " + item.type;
+      pill.textContent = item.text;
+      container.appendChild(pill);
+    });
+  }
+
+  document.getElementById("profileForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const dataCat = document.getElementById("dataCategory").value;
+    const network = document.querySelector('input[name="networkSource"]:checked').value;
+    const auth = document.querySelector('input[name="authStatus"]:checked').value;
+    const reputation = document.querySelector('input[name="userReputation"]:checked').value;
+    const alert = document.querySelector('input[name="alertStatus"]:checked').value;
+
+    const threatIdx = calculateThreatIndex(network, auth, reputation, alert);
+
+    let profile = {
+      name: "",
+      chip: "",
+      asymAlgo: "",
+      symAlgo: "",
+      keyExchange: "",
+      hashFunc: "",
+      sessionDuration: ""
+    };
+
+    if (dataCat === "critical" && threatIdx > 60) {
+      profile.name = "High Security Profile";
+      profile.chip = "Critical workloads";
+      profile.asymAlgo = "ECC‑384 or RSA‑3072";
+      profile.symAlgo = "AES‑256‑GCM";
+      profile.keyExchange = "ECDHE‑384";
+      profile.hashFunc = "SHA‑384";
+      profile.sessionDuration = "≈ 15 minutes";
+    } else if (dataCat === "sensitive" && threatIdx >= 30 && threatIdx <= 60) {
+      profile.name = "Balanced Profile";
+      profile.chip = "Sensitive workloads";
+      profile.asymAlgo = "ECC‑256 or RSA‑2048";
+      profile.symAlgo = "AES‑256‑GCM";
+      profile.keyExchange = "ECDHE‑256";
+      profile.hashFunc = "SHA‑256";
+      profile.sessionDuration = "≈ 60 minutes";
+    } else {
+      profile.name = "Efficiency Profile";
+      profile.chip = "Standard workloads";
+      profile.asymAlgo = "ECC‑256";
+      profile.symAlgo = "AES‑128‑GCM";
+      profile.keyExchange = "ECDHE‑256";
+      profile.hashFunc = "SHA‑256";
+      profile.sessionDuration = "≈ 240 minutes";
+    }
+
+    const output = document.getElementById("output");
+    output.style.display = "block";
+
+    document.getElementById("profileName").textContent = profile.name;
+    document.getElementById("profileChip").textContent = profile.chip;
+    document.getElementById("asymAlgo").textContent = profile.asymAlgo;
+    document.getElementById("symAlgo").textContent = profile.symAlgo;
+    document.getElementById("keyExchange").textContent = profile.keyExchange;
+    document.getElementById("hashFunc").textContent = profile.hashFunc;
+    document.getElementById("sessionDuration").textContent = profile.sessionDuration;
+    document.getElementById("threatIndex").textContent = threatIdx;
+
+    const fill = document.getElementById("threatFill");
+    fill.style.width = threatIdx + "%";
+
+    setEnergyPills(profile.name);
+  });
+</script>
+</body>
+</html>
